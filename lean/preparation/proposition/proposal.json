@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For $k\\ge 0$ let $S(k)=\\sum_{i=1}^{k}\\lceil i/2\\rceil$, with $S(0)=0$. A sequence $a:\\mathbb{N}\\to\\mathbb{N}$ follows OEIS A138099 if\n$$\na(S(k-1)+j)=j+\\lfloor k/2\\rfloor\n\\quad\\text{for } k\\ge 1,\\quad 1\\le j\\le \\lceil k/2\\rceil.\n$$",
+      "id": "arithmetic-row-sequence",
+      "lean_fragment": "def irwinA138099TriangleEntry (k j : ℕ) : ℕ := j + k / 2\n\ndef irwinA138099TrianglePrefix (k : ℕ) : ℕ :=\n  (Finset.range k).sum (fun i => (i + 2) / 2)\n\ndef IrwinA138099IsSequence (a : ℕ → ℕ) : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ j : ℕ, 1 ≤ j → j ≤ (k + 1) / 2 →\n    a (irwinA138099TrianglePrefix (k - 1) + j) = irwinA138099TriangleEntry k j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $p_0=(0,0)$ in the integer grid. Walk in unit steps, cycling through west, south, east and north. Take $1,1,2,2,3,3,\\ldots$ steps in the successive legs. Let $p_n$ be the position after $n$ steps. The spiral diagrams satisfy $T_0=\\varnothing$ and $T_{n+1}=T_n\\cup\\{p_n\\}$ for $n\\ge 0$.",
+      "id": "lattice-walk-and-spiral",
+      "lean_fragment": "def irwinA138099LegDirection (leg : ℕ) : ℤ × ℤ :=\n  match leg % 4 with\n  | 0 => (-1, 0)\n  | 1 => (0, 1)\n  | 2 => (1, 0)\n  | _ => (0, -1)\n\nstructure IrwinA138099WalkState where\n  cell : ℤ × ℤ\n  leg : ℕ\n  used : ℕ\n\ndef irwinA138099Advance (s : IrwinA138099WalkState) : IrwinA138099WalkState :=\n  let d := irwinA138099LegDirection s.leg\n  let p := (s.cell.1 + d.1, s.cell.2 + d.2)\n  if s.used + 1 = s.leg / 2 + 1 then\n    ⟨p, s.leg + 1, 0⟩\n  else\n    ⟨p, s.leg, s.used + 1⟩\n\ndef irwinA138099Walk : ℕ → IrwinA138099WalkState\n  | 0 => ⟨(0, 0), 0, 0⟩\n  | n + 1 => irwinA138099Advance (irwinA138099Walk n)\n\ndef IrwinA138099IsSpiral (T : ℕ → Finset (ℤ × ℤ)) : Prop :=\n  T 0 = ∅ ∧ ∀ n : ℕ, T (n + 1) = insert (irwinA138099Walk n).cell (T n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The horizontal coordinate increases eastward and the vertical coordinate increases southward.",
+      "id": "coordinate-convention",
+      "lean_fragment": "def irwinA138099LegDirection (leg : ℕ) : ℤ × ℤ :=\n  match leg % 4 with\n  | 0 => (-1, 0)\n  | 1 => (0, 1)\n  | 2 => (1, 0)\n  | _ => (0, -1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In a finite cell set $D\\subseteq\\mathbb{Z}^2$, the hook of a cell consists of the cell itself, every occupied cell strictly to its right in its row, and every occupied cell strictly below it in its column. Let $H(D)$ be the sum of the hook lengths of all cells of $D$, so $H(\\varnothing)=0$.",
+      "id": "finite-cell-hooks",
+      "lean_fragment": "def irwinA138099HookLength (D : Finset (ℤ × ℤ)) (c : ℤ × ℤ) : ℕ :=\n  1 + (D.filter (fun d => d.2 = c.2 ∧ c.1 < d.1)).card +\n    (D.filter (fun d => d.1 = c.1 ∧ c.2 < d.2)).card\n\ndef irwinA138099HookSum (D : Finset (ℤ × ℤ)) : ℕ :=\n  D.sum (fun c => irwinA138099HookLength D c)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that both sequences exist and that for every pair",
+      "id": "existence-of-arithmetic-sequence",
+      "lean_fragment": "  (∃ a : ℕ → ℕ, IrwinA138099IsSequence a) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that both sequences exist and that for every pair",
+      "id": "existence-of-spiral-sequence",
+      "lean_fragment": "  (∃ T : ℕ → Finset (ℤ × ℤ), IrwinA138099IsSpiral T) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that both sequences exist and that for every pair $a,(T_n)_{n\\ge 0}$ satisfying the definitions above and every integer index $n\\ge 1$,\n$$\na(n)=H(T_n)-H(T_{n-1}),\n$$\nwhere the difference is taken in $\\mathbb{Z}$.",
+      "id": "positive-index-hook-difference",
+      "lean_fragment": "  ∀ (a : ℕ → ℕ) (T : ℕ → Finset (ℤ × ℤ)),\n    IrwinA138099IsSequence a → IrwinA138099IsSpiral T →\n      ∀ n : ℕ, 1 ≤ n →\n        (a n : ℤ) = (irwinA138099HookSum (T n) : ℤ) - (irwinA138099HookSum (T (n - 1)) : ℤ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4ff7e4b5488e279e06b0429bef03ac560888fb8b",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target states existence of the two implicitly specified sequences and the integer hook-sum increment identity for every admissible pair at every positive index.",
+      "credit": "Paul Curtz entered OEIS A138099. Benedict W. J. Irwin proposed the hook-sum identity in the FORMULA field on May 14, 2016. TrureTuring provided the later full formal solution at revision 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+      "motivation": "The row-by-row arithmetic triangle of OEIS A138099 gives numerical predictions for the change in total hook length as the illustrated square spiral grows one occupied cell at a time.",
+      "statement": "For $k\\ge 0$ let $S(k)=\\sum_{i=1}^{k}\\lceil i/2\\rceil$, with $S(0)=0$. A sequence $a:\\mathbb{N}\\to\\mathbb{N}$ follows OEIS A138099 if\n$$\na(S(k-1)+j)=j+\\lfloor k/2\\rfloor\n\\quad\\text{for } k\\ge 1,\\quad 1\\le j\\le \\lceil k/2\\rceil.\n$$\n\nLet $p_0=(0,0)$ in the integer grid. Walk in unit steps, cycling through west, south, east and north. Take $1,1,2,2,3,3,\\ldots$ steps in the successive legs. Let $p_n$ be the position after $n$ steps. The spiral diagrams satisfy $T_0=\\varnothing$ and $T_{n+1}=T_n\\cup\\{p_n\\}$ for $n\\ge 0$.\n\nIn a finite cell set $D\\subseteq\\mathbb{Z}^2$, the hook of a cell consists of the cell itself, every occupied cell strictly to its right in its row, and every occupied cell strictly below it in its column. Let $H(D)$ be the sum of the hook lengths of all cells of $D$, so $H(\\varnothing)=0$.\n\nProve that both sequences exist and that for every pair $a,(T_n)_{n\\ge 0}$ satisfying the definitions above and every integer index $n\\ge 1$,\n$$\na(n)=H(T_n)-H(T_{n-1}),\n$$\nwhere the difference is taken in $\\mathbb{Z}$.",
+      "title": "Irwin’s square spiral hook-sum conjecture (OEIS A138099)"
+    },
+    "zh": {
+      "contribution": "冻结命题要求满足定义的两个序列各自存在，并给出任意一对这样的序列在每个正下标处的整数钩长和差分恒等式。",
+      "credit": "Paul Curtz 建立 OEIS A138099 条目。Benedict W. J. Irwin 于 2016 年 5 月 14 日在公式栏提出钩长和恒等式。TrureTuring 的固定提交 1161e97e2525bf5f234321685d4420c8c52f30a4 提供后续完整形式解答。",
+      "motivation": "OEIS A138099 的算术三角阵按行展开后，预测方格螺旋每增加一格时总钩长的改变量。",
+      "statement": "对 $k\\ge 0$，令 $S(k)=\\sum_{i=1}^{k}\\lceil i/2\\rceil$，其中 $S(0)=0$。称数列 $a:\\mathbb{N}\\to\\mathbb{N}$ 符合 OEIS A138099，如果\n$$\na(S(k-1)+j)=j+\\lfloor k/2\\rfloor\n\\quad\\text{对 } k\\ge 1,\\quad 1\\le j\\le \\lceil k/2\\rceil.\n$$\n\n在整数方格上，从 $p_0=(0,0)$ 出发，按西、南、东、北的顺序循环行走，每步走一格，各段依次走 $1,1,2,2,3,3,\\ldots$ 步。记走完 $n$ 步后的位置为 $p_n$。螺旋图形序列满足 $T_0=\\varnothing$，且对 $n\\ge 0$ 有 $T_{n+1}=T_n\\cup\\{p_n\\}$。\n\n对有限格子集 $D\\subseteq\\mathbb{Z}^2$，一个格子的钩由它自身、同一行内在它右侧的所有已占格子，以及同一列内在它下方的所有已占格子组成。记 $H(D)$ 为 $D$ 中各格子的钩长之和，其中 $H(\\varnothing)=0$。\n\n证明上述两个序列均存在，且对任意满足上述定义的 $a$ 与 $(T_n)_{n\\ge 0}$ 以及每个整数下标 $n\\ge 1$，都有\n$$\na(n)=H(T_n)-H(T_{n-1}),\n$$\n其中减法在 $\\mathbb{Z}$ 中进行。",
+      "title": "Irwin 的方格螺旋钩长和猜想（OEIS A138099）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-140830-F069-irwin-oeis-a138099-square-spiral-hook-sum",
+  "review_scope": {
+    "boundary_cases": "The row prefix at zero is the empty sum, the spiral starts with an empty diagram and inserts the origin first, and the identity at one compares the singleton hook sum with zero.",
+    "correspondence": {
+      "conclusion": "The proposition asks for each sequence to exist and for the arithmetic value at every positive index to equal the current total hook length minus the preceding one after integer coercions.",
+      "correspondence": "The full statement and its arithmetic, geometric, and hook definitions agree between the frozen README and Target. The separate existence clauses make explicit the two objects presupposed by the OEIS identity.",
+      "definitions": "The Lean prefix sum and natural divisions encode the flattened triangle. The walk and finite-set insertion give the displayed spiral, and two strict coordinate filters give the right and down parts of each hook.",
+      "hypotheses": "The universal clause assumes the source row equations and spiral recurrence and quantifies over positive indices. The horizontal coordinate grows eastward and the vertical coordinate grows southward. Index zero of the arithmetic sequence is free.",
+      "reviewer": "site-review-HSGK4OAsOIJdfF0TkJEpZayET7ZGdbPmEBLyRxAnyps",
+      "scope": "The target covers Irwin’s single unnumbered conjecture for the displayed spiral. The OEIS entry gives Merca’s closed form as a separate formula for the arithmetic sequence.",
+      "source_statement": "OEIS A138099 revision 26, NAME and OFFSET specify the row sequence, and the Irwin contribution in FORMULA dated May 14, 2016 gives the difference of successive hook sums and the spiral diagrams."
+    },
+    "dependencies": "Target imports Mathlib for finite sets, cardinalities, arithmetic and sums. The fixed TrureTuring theorem is a later solution cited by the proof adapter.",
+    "domains": "Arithmetic values, row and column indices, and walk times use natural numbers. Cells have integer coordinates. Each diagram is a finite set of cells and the final arithmetic comparison is in the integers.",
+    "nonvacuity": "Two separate existential conjuncts require witnesses for the exact predicates of the universal clause. The first row and the initial singleton also exhibit the intended positive-index boundary.",
+    "preparer": "site-publication-4ff7e4b5488e279e06b0429bef03ac560888fb8b",
+    "reviewer": "site-review-HSGK4OAsOIJdfF0TkJEpZayET7ZGdbPmEBLyRxAnyps",
+    "source_sha256": "01e05b69f8f3afb219ecfdc72b395da6175760f060a417dfe14d87596c9f2894",
+    "target_digest": "89d3196cece2e37199d8e8332cc24b5267bb990eca053cd021a21ba9040f63e7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Benedict W. J. Irwin"
+    ],
+    "locator": "OEIS A138099, revision 26, FORMULA, the unnumbered conjecture dated May 14, 2016 and the immediately following diagrams. NAME and OFFSET specify the arithmetic sequence.",
+    "path": "README.md",
+    "prior_credit": "Paul Curtz entered A138099. Benedict W. J. Irwin proposed the hook-sum identity on May 14, 2016. TrureTuring formalized the full conjecture in IrwinA138099HookSum.result at 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+    "revision": "4ff7e4b5488e279e06b0429bef03ac560888fb8b",
+    "sha256": "01e05b69f8f3afb219ecfdc72b395da6175760f060a417dfe14d87596c9f2894"
+  },
+  "source_digest": "01e05b69f8f3afb219ecfdc72b395da6175760f060a417dfe14d87596c9f2894",
+  "sources": {
+    "README.md": {
+      "sha256": "01e05b69f8f3afb219ecfdc72b395da6175760f060a417dfe14d87596c9f2894"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef irwinA138099TriangleEntry (k j : ℕ) : ℕ := j + k / 2\n\ndef irwinA138099TrianglePrefix (k : ℕ) : ℕ :=\n  (Finset.range k).sum (fun i => (i + 2) / 2)\n\ndef IrwinA138099IsSequence (a : ℕ → ℕ) : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ j : ℕ, 1 ≤ j → j ≤ (k + 1) / 2 →\n    a (irwinA138099TrianglePrefix (k - 1) + j) = irwinA138099TriangleEntry k j\n\ndef irwinA138099LegDirection (leg : ℕ) : ℤ × ℤ :=\n  match leg % 4 with\n  | 0 => (-1, 0)\n  | 1 => (0, 1)\n  | 2 => (1, 0)\n  | _ => (0, -1)\n\nstructure IrwinA138099WalkState where\n  cell : ℤ × ℤ\n  leg : ℕ\n  used : ℕ\n\ndef irwinA138099Advance (s : IrwinA138099WalkState) : IrwinA138099WalkState :=\n  let d := irwinA138099LegDirection s.leg\n  let p := (s.cell.1 + d.1, s.cell.2 + d.2)\n  if s.used + 1 = s.leg / 2 + 1 then\n    ⟨p, s.leg + 1, 0⟩\n  else\n    ⟨p, s.leg, s.used + 1⟩\n\ndef irwinA138099Walk : ℕ → IrwinA138099WalkState\n  | 0 => ⟨(0, 0), 0, 0⟩\n  | n + 1 => irwinA138099Advance (irwinA138099Walk n)\n\ndef IrwinA138099IsSpiral (T : ℕ → Finset (ℤ × ℤ)) : Prop :=\n  T 0 = ∅ ∧ ∀ n : ℕ, T (n + 1) = insert (irwinA138099Walk n).cell (T n)\n\ndef irwinA138099HookLength (D : Finset (ℤ × ℤ)) (c : ℤ × ℤ) : ℕ :=\n  1 + (D.filter (fun d => d.2 = c.2 ∧ c.1 < d.1)).card +\n    (D.filter (fun d => d.1 = c.1 ∧ c.2 < d.2)).card\n\ndef irwinA138099HookSum (D : Finset (ℤ × ℤ)) : ℕ :=\n  D.sum (fun c => irwinA138099HookLength D c)\n\ndef wishpool_target_prop : Prop :=\n  (∃ a : ℕ → ℕ, IrwinA138099IsSequence a) ∧\n  (∃ T : ℕ → Finset (ℤ × ℤ), IrwinA138099IsSpiral T) ∧\n  ∀ (a : ℕ → ℕ) (T : ℕ → Finset (ℤ × ℤ)),\n    IrwinA138099IsSequence a → IrwinA138099IsSpiral T →\n      ∀ n : ℕ, 1 ≤ n →\n        (a n : ℤ) = (irwinA138099HookSum (T n) : ℤ) - (irwinA138099HookSum (T (n - 1)) : ℤ)\n",
+    "state": "preparing",
+    "target_digest": "89d3196cece2e37199d8e8332cc24b5267bb990eca053cd021a21ba9040f63e7"
+  },
+  "target_id": "proposition"
+}

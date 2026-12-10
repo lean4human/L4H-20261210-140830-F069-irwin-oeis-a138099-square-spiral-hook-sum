@@ -24,6 +24,30 @@
           "value": "这条恒等式为算术三角阵的每一项给出几何解释，即方格螺旋增加一个格子时总钩长的增量。"
         }
       },
+      "review": {
+        "boundary_cases": "The row prefix at zero is the empty sum, the spiral starts with an empty diagram and inserts the origin first, and the identity at one compares the singleton hook sum with zero.",
+        "correspondence": {
+          "conclusion": "The proposition asks for each sequence to exist and for the arithmetic value at every positive index to equal the current total hook length minus the preceding one after integer coercions.",
+          "correspondence": "The full statement and its arithmetic, geometric, and hook definitions agree between the frozen README and Target. The separate existence clauses make explicit the two objects presupposed by the OEIS identity.",
+          "definitions": "The Lean prefix sum and natural divisions encode the flattened triangle. The walk and finite-set insertion give the displayed spiral, and two strict coordinate filters give the right and down parts of each hook.",
+          "hypotheses": "The universal clause assumes the source row equations and spiral recurrence and quantifies over positive indices. The horizontal coordinate grows eastward and the vertical coordinate grows southward. Index zero of the arithmetic sequence is free.",
+          "reviewer": "site-review-HSGK4OAsOIJdfF0TkJEpZayET7ZGdbPmEBLyRxAnyps",
+          "scope": "The target covers Irwin’s single unnumbered conjecture for the displayed spiral. The OEIS entry gives Merca’s closed form as a separate formula for the arithmetic sequence.",
+          "source_statement": "OEIS A138099 revision 26, NAME and OFFSET specify the row sequence, and the Irwin contribution in FORMULA dated May 14, 2016 gives the difference of successive hook sums and the spiral diagrams."
+        },
+        "dependencies": "Target imports Mathlib for finite sets, cardinalities, arithmetic and sums. The fixed TrureTuring theorem is a later solution cited by the proof adapter.",
+        "domains": "Arithmetic values, row and column indices, and walk times use natural numbers. Cells have integer coordinates. Each diagram is a finite set of cells and the final arithmetic comparison is in the integers.",
+        "evidence": {
+          "audit_sha256": "b647b2dd11b0e98fc2afc7e5f16272d71cd6ae49f00e69d239946c13456ee520",
+          "owner_pull_request": 1,
+          "proposal_sha256": "6aa51b0db7d7c781de5d563a8dd02f7da10c3069c1834b044ea949e2b0ea1a04"
+        },
+        "nonvacuity": "Two separate existential conjuncts require witnesses for the exact predicates of the universal clause. The first row and the initial singleton also exhibit the intended positive-index boundary.",
+        "preparer": "site-publication-4ff7e4b5488e279e06b0429bef03ac560888fb8b",
+        "reviewer": "site-review-HSGK4OAsOIJdfF0TkJEpZayET7ZGdbPmEBLyRxAnyps",
+        "source_sha256": "01e05b69f8f3afb219ecfdc72b395da6175760f060a417dfe14d87596c9f2894",
+        "target_digest": "89d3196cece2e37199d8e8332cc24b5267bb990eca053cd021a21ba9040f63e7"
+      },
       "source": {
         "authors": [
           "Benedict W. J. Irwin"
@@ -34,7 +58,7 @@
         "revision": "4ff7e4b5488e279e06b0429bef03ac560888fb8b",
         "sha256": "01e05b69f8f3afb219ecfdc72b395da6175760f060a417dfe14d87596c9f2894"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "89d3196cece2e37199d8e8332cc24b5267bb990eca053cd021a21ba9040f63e7"
     }
   }
