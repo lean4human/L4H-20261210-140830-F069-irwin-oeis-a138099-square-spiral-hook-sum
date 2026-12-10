@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The prefix at row zero is the empty sum. Row one has one column at address one. The frozen assumptions leave the natural value a(0) free.",
+      "clause": "arithmetic-row-sequence",
+      "conclusion": "The address S(k − 1) + j assigns a value to each allowed column in row k as displayed in the frozen recurrence.",
+      "definitions": "For i from zero to k minus one, (i + 2) / 2 is the length of row i + 1. Summing those lengths gives S(k). The entry j + k / 2 uses natural division to implement the floor.",
+      "dependencies": "The row definitions use natural-number arithmetic and a finite sum over Finset.range with fixed divisor two.",
+      "hypotheses": "The row inequality and the two column inequalities are exactly the domain of the NAME formula. The offset starts the flattened sequence at one.",
+      "nonvacuity": "Column one is admissible for every positive row. The first existence conjunct requires a natural-valued sequence satisfying the entire row rule.",
+      "quantifiers": "The two natural-number binders range over every row k at least one and every column j between one and the ceiling of k divided by two.",
+      "scope_and_credit": "OEIS NAME, OFFSET and EXAMPLE determine the row-flattened sequence credited to Curtz’s entry. Irwin uses this sequence for the hook-sum conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The walk state at zero has cell (0,0) and both counters zero. The recurrence inserts this cell to obtain T(1) and then takes one westward step for the next insertion.",
+      "clause": "lattice-walk-and-spiral",
+      "conclusion": "The next finite diagram is formed by inserting the cell of the walk after n steps into T(n), giving the same recursion as the manuscript.",
+      "definitions": "Modulo four selects west, south, east and north. The zero-based leg counter gives lengths leg / 2 + 1, and the used counter advances one unit step before each turn.",
+      "dependencies": "The construction uses integer coordinates, natural counter recursion and finite-set insertion. Unit-step vectors and leg lengths occur directly in Target.",
+      "hypotheses": "The walk begins at the origin and the diagram starts empty. A diagram sequence qualifies when it obeys the stated insertion at each step.",
+      "nonvacuity": "Starting with the empty finite set and inserting a single lattice cell at each natural step defines a sequence with the required recurrence.",
+      "quantifiers": "The walk has a position at each natural step count. The diagram recurrence holds for every natural n, beginning at zero.",
+      "scope_and_credit": "Irwin’s consecutive drawings, from empty through nine cells, coincide up to translation with these successive finite diagrams. The recurring direction and leg lengths specify their square-spiral continuation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Remainder zero gives the first westward step. The second component increases on the following leg, placing the third occupied cell below the second.",
+      "clause": "coordinate-convention",
+      "conclusion": "The signed Lean vectors implement the west, south, east and north order in the frozen walk under the stated axes.",
+      "definitions": "A step west changes the first coordinate by minus one and a step south changes the second coordinate by plus one. The east and north steps reverse those changes.",
+      "dependencies": "The direction function uses only natural remainders modulo four and pairs of signed integer coordinates.",
+      "hypotheses": "The axes use the east and south increases fixed in the README. The leg remainder modulo four selects the direction at each step.",
+      "nonvacuity": "The fixed convention defines the directions throughout the integer lattice and is realized by the initial moves from the origin.",
+      "quantifiers": "The coordinate convention applies at every lattice cell and to every unit step in the modulo-four cycle.",
+      "scope_and_credit": "The signed coordinates express the orientation of Irwin’s drawings in the manuscript and Lean. The convention also makes strict right and down correspond to increasing coordinates for hooks.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty sum is zero. The singleton contribution is one because neither strict coordinate filter has an element.",
+      "clause": "finite-cell-hooks",
+      "conclusion": "The sum of the center, its right arm and its downward leg over occupied cells gives the manuscript’s H(D).",
+      "definitions": "One counts the hook cell itself. The equal-second-coordinate filter counts cells with larger first coordinate. The equal-first-coordinate filter counts cells with larger second coordinate.",
+      "dependencies": "Both arm lengths are Finset.filter cardinalities, and Finset.sum adds the resulting natural hook lengths.",
+      "hypotheses": "The diagram is a finite subset of the integer lattice. The eastward and southward coordinate conventions determine the two strict comparisons.",
+      "nonvacuity": "The empty set and the singleton at the origin are finite diagrams in the stated domain and occur at the start of the spiral.",
+      "quantifiers": "Each finite diagram contributes one hook length for every occupied cell. The two filters range over cells of that same finite set.",
+      "scope_and_credit": "Irwin’s FORMULA uses the total of the hooks in each tableau. The frozen definition uses ordinary right and down occupied-cell hooks on the depicted finite cell sets.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The implicit source at offset one permits any natural value at index zero and prescribes the first term through row one.",
+      "clause": "existence-of-arithmetic-sequence",
+      "conclusion": "A witness for the arithmetic sequence exists as the first conclusion demanded by the frozen sentence about both sequences.",
+      "definitions": "IrwinA138099IsSequence is the full positive-row and admissible-column predicate used again in the universal conjunct.",
+      "dependencies": "This obligation uses the triangle prefix, row entry and sequence predicate defined in the frozen target.",
+      "hypotheses": "The existential assertion requires the exact row equations in that predicate. It leaves the value at index zero freely selectable.",
+      "nonvacuity": "The prefix intervals have positive successive lengths and cover the positive addresses. The fixed upstream result supplies an arithmetic witness on those intervals.",
+      "quantifiers": "The first conjunct asserts existence of a function from natural numbers to natural numbers which realizes every allowed row address.",
+      "scope_and_credit": "This is existence of the arithmetic sequence specified by OEIS NAME and OFFSET, made explicit as a proof obligation alongside Irwin’s conjectural identity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The witness starts at the empty diagram at zero and contains precisely the origin at one.",
+      "clause": "existence-of-spiral-sequence",
+      "conclusion": "A witness for the spiral sequence exists as the second conclusion demanded by the frozen sentence about both sequences.",
+      "definitions": "IrwinA138099IsSpiral requires the empty initial diagram and the insertion equation at all natural times.",
+      "dependencies": "The obligation uses only the frozen walk function, the initial empty set and insertion of a cell into a finite set.",
+      "hypotheses": "The witness is subject to the same initial condition and recursion used in the later universal assertion.",
+      "nonvacuity": "The prescribed finite-set recursion constructs the diagrams at every natural time, and the fixed upstream theorem provides the witness.",
+      "quantifiers": "The second conjunct asserts existence of a function from natural numbers to finite sets of integer coordinate pairs.",
+      "scope_and_credit": "This clause makes explicit the existence of the specific spiral Irwin draws in FORMULA, with the same diagram predicate as the identity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 the identity reads a(1) = H(T(1)) − H(T(0)) = 1 − 0. For each n under the guard, the natural predecessor is the intended nonnegative index.",
+      "clause": "positive-index-hook-difference",
+      "conclusion": "The arithmetic term equals the current hook sum minus the preceding hook sum, in Irwin’s stated direction.",
+      "definitions": "The two H terms use the same hook sum on T(n) and T(n − 1). Lean coerces the arithmetic term and both hook sums to the integers.",
+      "dependencies": "The conclusion uses the previously declared predicates and hook sum, natural indexing, and integer subtraction after the two coercions.",
+      "hypotheses": "The adjacent-index identity assumes the row predicate, the spiral predicate, and the lower bound one on n.",
+      "nonvacuity": "The first two conjuncts guarantee witnesses for the same predicates used here. The positive indices include one and extend over all later terms.",
+      "quantifiers": "Every natural-valued sequence and every finite-diagram sequence satisfying the respective predicates are quantified, followed by every natural n at least one.",
+      "scope_and_credit": "Irwin is the proposer of the single unnumbered equality in the dated FORMULA contribution. The fixed theorem IrwinA138099HookSum.result is credited for the later full proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "6aa51b0db7d7c781de5d563a8dd02f7da10c3069c1834b044ea949e2b0ea1a04",
+  "repository": "lean4human/L4H-20261210-140830-F069-irwin-oeis-a138099-square-spiral-hook-sum",
+  "reviewer_operation": "site-review-HSGK4OAsOIJdfF0TkJEpZayET7ZGdbPmEBLyRxAnyps",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I checked the archived OEIS A138099 entry through the source fields, examples, programs, cross-references and attribution. NAME fixes each row, OFFSET fixes the first index, and the EXAMPLE confirms the initial row breaks. Irwin’s dated FORMULA contribution contains one conjecture and its own start and end markers. Its displayed empty-to-nine-cell diagrams agree in order and shape with the specified lattice walk after translation. The exact frozen README excerpts and Target fragments cover the row rule, the walk and initial diagram, ordinary hooks, both implied existence obligations, and the integer difference at each positive index. The source gives Merca’s closed form as an arithmetic formula. The archive’s comments about other growth paths specify no additional quantified source question. Curtz receives entry credit, Irwin receives conjecture credit, and the fixed TrureTuring declaration receives formal proof credit.",
+  "source_digest": "01e05b69f8f3afb219ecfdc72b395da6175760f060a417dfe14d87596c9f2894",
+  "target_id": "proposition"
+}
