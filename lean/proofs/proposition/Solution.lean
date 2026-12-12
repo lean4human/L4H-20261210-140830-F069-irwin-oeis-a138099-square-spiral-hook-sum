@@ -7,10 +7,21 @@ open D5.S3.Combinatorics.Polyomino.IrwinA138099HookSum
 private def targetState (s : WalkState) : IrwinA138099WalkState :=
   ⟨s.cell, s.leg, s.used⟩
 
+private theorem targetLegDirection_eq (leg : ℕ) :
+    irwinA138099LegDirection leg = legDirection leg := by
+  have hmod : leg % 4 < 4 := Nat.mod_lt _ (by decide)
+  unfold irwinA138099LegDirection legDirection
+  generalize leg % 4 = direction at hmod ⊢
+  interval_cases direction <;> rfl
+
 private theorem targetAdvance_eq (s : WalkState) :
     irwinA138099Advance (targetState s) = targetState (advance s) := by
-  by_cases h : s.used + 1 = s.leg / 2 + 1 <;>
-    simp [irwinA138099Advance, advance, targetState, irwinA138099LegDirection, legDirection, h]
+  unfold irwinA138099Advance advance
+  dsimp only [targetState]
+  rw [targetLegDirection_eq]
+  by_cases h : s.used + 1 = s.leg / 2 + 1
+  · simp only [if_pos h]
+  · simp only [if_neg h]
 
 private theorem targetWalk_eq (n : ℕ) :
     irwinA138099Walk n = targetState (walk n) := by
